@@ -204,7 +204,7 @@ async function loadRealMap() {
   const hosts=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
   let err;
   for(let i=0;i<hosts.length;i++) {
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try {
       loading.innerHTML='YEREVAN DRIVE<br><span>LOADING CITY DATA '+(i+1)+'/'+hosts.length+'</span>';
       const res=await fetch(hosts[i]+'?data='+encodeURIComponent(q),{signal:controller.signal});
@@ -215,8 +215,38 @@ async function loadRealMap() {
       return {buildings,roads:ways.filter(w=>w.tags?.highway).length};
     } catch(e){err=e;} finally{clearTimeout(timer);}
   }
-  throw err||new Error('Map unavailable');
+  console.warn('All OSM endpoints failed; using offline city preview.', err);\n  return buildFallbackCity();
 }
+function buildFallbackCity() {
+  // Always provide a playable scene even when Overpass is offline or rate-limited.
+  const roadMaterial = new THREE.MeshStandardMaterial({ map: asphaltTexture, roughness: 1 });
+  const roadGroup = new THREE.Group();
+  const span = 760, roadW = 13, step = 76;
+  for (let p = -span/2; p <= span/2; p += step) {
+    const horizontal = new THREE.Mesh(new THREE.PlaneGeometry(span, roadW), roadMaterial);
+    horizontal.rotation.x = -Math.PI/2;
+    horizontal.position.set(0, .015, p);
+    roadGroup.add(horizontal);
+    const vertical = new THREE.Mesh(new THREE.PlaneGeometry(roadW, span), roadMaterial);
+    vertical.rotation.x = -Math.PI/2;
+    vertical.position.set(p, .016, 0);
+    roadGroup.add(vertical);
+  }
+  city.add(roadGroup);
+  let count = 0;
+  for (let x = -span/2 + 25; x < span/2; x += step) {
+    for (let z = -span/2 + 25; z < span/2; z += step) {
+      const w = 24 + Math.random()*17, d = 24 + Math.random()*17;
+      const h = 8 + Math.random()*20;
+      const building = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), [roofMat,facadeMat]);
+      building.position.set(x + (Math.random()-.5)*13, h/2, z + (Math.random()-.5)*13);
+      building.castShadow = true; building.receiveShadow = true;
+      city.add(building); count++;
+    }
+  }
+  return { buildings: count, roads: Math.floor(span/step+1)*2, fallback: true };
+}
+
 addGround();
 
 // Detailed low-poly placeholder vehicle with glass, lights and four wheels.
@@ -322,7 +352,7 @@ function animate(){
 }
 requestAnimationFrame(animate);
 loadRealMap().then(({buildings,roads})=>{
-  loading.innerHTML='CITY READY<br><span>'+buildings+' BUILDINGS · '+roads+' ROAD FEATURES</span>';
+  loading.innerHTML=(arguments[0]?.fallback?'OFFLINE CITY PREVIEW':'CITY READY')+'<br><span>'+buildings+' BUILDINGS · '+roads+' ROAD FEATURES</span>';
   setTimeout(()=>{loading.style.opacity='0';setTimeout(()=>loading.remove(),500);},900);
 }).catch(e=>{
   console.error('OSM load failed',e);
