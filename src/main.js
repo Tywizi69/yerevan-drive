@@ -126,12 +126,22 @@ async function loadRealMap() {
   const query = `[out:json][timeout:35];(way["building"](${BBOX});way["highway"](${BBOX}););out body geom;`;
   const endpoints = [
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
   ];
   let lastError;
-  for (const endpoint of endpoints) {
+  for (let i = 0; i < endpoints.length; i++) {
+    const endpoint = endpoints[i];
     try {
-      const response = await fetch(endpoint + '?data=' + encodeURIComponent(query), { signal: AbortSignal.timeout(42000) });
+      loading.innerHTML = 'YEREVAN DRIVE<br><span>CONNECTING TO MAP SERVER ' + (i + 1) + '/' + endpoints.length + '...</span>';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response;
+      try {
+        response = await fetch(endpoint + '?data=' + encodeURIComponent(query), { signal: controller.signal, cache: 'no-store' });
+      } finally {
+        clearTimeout(timeout);
+      }
       if (!response.ok) throw new Error('Map server returned ' + response.status);
       const data = await response.json();
       const ways = data.elements || [];
@@ -214,7 +224,7 @@ loadRealMap().then(({ buildings, roads }) => {
   setTimeout(() => { loading.style.opacity = '0'; setTimeout(() => loading.remove(), 550); }, 1300);
 }).catch(error => {
   console.error('OpenStreetMap load failed:', error);
-  loading.innerHTML = 'MAP CONNECTION FAILED<br><span>Check internet and reload the page</span>';
+  loading.innerHTML = 'MAP SERVER UNAVAILABLE<br><span>OSM servers did not respond. Reload in a minute.</span>';
   loading.style.background = '#111318';
 });
 
