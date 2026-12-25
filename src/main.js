@@ -215,7 +215,8 @@ async function loadRealMap() {
       return {buildings,roads:ways.filter(w=>w.tags?.highway).length};
     } catch(e){err=e;} finally{clearTimeout(timer);}
   }
-  console.warn('All OSM endpoints failed; using offline city preview.', err);\n  return buildFallbackCity();
+  console.warn('All OSM endpoints failed; using offline city preview.', err);
+  return buildFallbackCity();
 }
 function buildFallbackCity() {
   // Always provide a playable scene even when Overpass is offline or rate-limited.
