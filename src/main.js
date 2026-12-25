@@ -42,36 +42,59 @@ function canvasTexture(draw, repeatX = 1, repeatY = 1) {
   return texture;
 }
 const asphaltTexture = canvasTexture((ctx, w, h) => {
-  ctx.fillStyle = '#343638'; ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 15000; i++) {
-    const v = 35 + Math.random() * 55;
-    ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.22)';
-    const s = Math.random() * 2.2;
-    ctx.fillRect(Math.random() * w, Math.random() * h, s, s);
+  ctx.fillStyle = '#303235'; ctx.fillRect(0, 0, w, h);
+  // Fine aggregate, worn patches and subtle tar repairs.
+  for (let i = 0; i < 36000; i++) {
+    const n = 28 + Math.random() * 78;
+    ctx.fillStyle = 'rgba(' + n + ',' + n + ',' + n + ',' + (0.10 + Math.random() * .20) + ')';
+    const r = .35 + Math.random() * 1.7;
+    ctx.fillRect(Math.random() * w, Math.random() * h, r, r);
   }
-  for (let i = 0; i < 30; i++) {
-    ctx.strokeStyle = 'rgba(15,15,15,.12)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 18; i++) {
+    const x = Math.random()*w, y = Math.random()*h;
+    ctx.fillStyle = 'rgba(12,13,14,.12)';
+    ctx.beginPath(); ctx.ellipse(x,y,18+Math.random()*45,8+Math.random()*24,Math.random(),0,Math.PI*2); ctx.fill();
+  }
+  for (let i = 0; i < 42; i++) {
+    ctx.strokeStyle = 'rgba(12,13,14,.22)'; ctx.lineWidth = 1 + Math.random()*2;
     ctx.beginPath(); ctx.moveTo(Math.random()*w, Math.random()*h);
     ctx.lineTo(Math.random()*w, Math.random()*h); ctx.stroke();
   }
-}, 8, 8);
-const stoneTexture = canvasTexture((ctx, w, h) => {
-  ctx.fillStyle = '#b98568'; ctx.fillRect(0, 0, w, h);
-  const rows = 6, cols = 5, cw = w / cols, rh = h / rows;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const x = c * cw + (r % 2) * 8, y = r * rh;
-    const colors = ['#bd8d70','#c69a7b','#ae7c62','#c39a80','#b4866c'];
-    ctx.fillStyle = colors[(r * 3 + c) % colors.length];
-    ctx.fillRect(x + 2, y + 2, cw - 4, rh - 4);
-    ctx.fillStyle = '#493f3a'; ctx.fillRect(x + 12, y + 12, cw - 24, rh - 20);
-    ctx.fillStyle = '#9fc0c8'; ctx.fillRect(x + 16, y + 16, cw - 32, rh - 30);
-    ctx.fillStyle = 'rgba(255,225,190,.35)'; ctx.fillRect(x + 17, y + 16, 3, rh - 30);
-    ctx.fillStyle = 'rgba(55,42,35,.35)'; ctx.fillRect(x + 2, y + rh - 4, cw - 4, 3);
+  // Faint aggregate highlights keep the road from looking like a flat grey plane.
+  for (let i=0;i<900;i++) {
+    ctx.fillStyle = 'rgba(190,190,180,.10)';
+    ctx.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1);
   }
-  ctx.globalAlpha = .12;
-  for (let i=0;i<2500;i++){ctx.fillStyle=Math.random()>.5?'#fff':'#33251f';ctx.fillRect(Math.random()*w,Math.random()*h,2,2);}
-  ctx.globalAlpha = 1;
-}, 1.2, 1.2);
+}, 5, 5);
+const stoneTexture = canvasTexture((ctx, w, h) => {
+  // Warm pink-orange Armenian tuff blocks with mortar, carved window surrounds and depth.
+  ctx.fillStyle = '#a97861'; ctx.fillRect(0, 0, w, h);
+  const rows = 5, cols = 4, cw = w / cols, rh = h / rows;
+  const stones = ['#bd8b70','#c99a7d','#b77e65','#d0a184','#ad775f','#c18c70'];
+  for (let r=0;r<rows;r++) for(let c=0;c<cols;c++) {
+    const x=c*cw, y=r*rh, inset=5;
+    ctx.fillStyle='#76584b'; ctx.fillRect(x+1,y+1,cw-2,rh-2);
+    ctx.fillStyle=stones[(r*7+c*3)%stones.length]; ctx.fillRect(x+inset,y+inset,cw-2*inset,rh-2*inset);
+    // Stone grain and subtle mineral variation.
+    for(let k=0;k<95;k++){
+      ctx.fillStyle=Math.random()>.5?'rgba(255,226,195,.10)':'rgba(73,43,32,.08)';
+      ctx.fillRect(x+8+Math.random()*(cw-16),y+8+Math.random()*(rh-16),1+Math.random()*5,1+Math.random()*3);
+    }
+    const wx=x+cw*.24, wy=y+rh*.20, ww=cw*.52, wh=rh*.62;
+    ctx.fillStyle='#59463e';ctx.fillRect(wx-7,wy-7,ww+14,wh+14);
+    ctx.fillStyle='#e0b99b';ctx.fillRect(wx-4,wy-4,ww+8,wh+8);
+    ctx.fillStyle='#34454a';ctx.fillRect(wx,wy,ww,wh);
+    ctx.fillStyle='rgba(169,207,214,.42)';ctx.fillRect(wx+3,wy+3,ww*.42,wh-6);
+    ctx.fillStyle='rgba(18,25,28,.55)';ctx.fillRect(wx+ww*.48,wy,3,wh);
+    ctx.fillStyle='#e7c5a6';ctx.fillRect(wx-8,wy+wh+5,ww+16,5);
+    ctx.fillStyle='rgba(58,37,29,.32)';ctx.fillRect(x+inset,y+rh-7,cw-2*inset,3);
+  }
+  // Fine porous tuff texture.
+  for(let i=0;i<5200;i++){
+    ctx.fillStyle=Math.random()>.5?'rgba(255,230,205,.10)':'rgba(65,38,29,.10)';
+    const r=Math.random()*1.8;ctx.fillRect(Math.random()*w,Math.random()*h,r,r);
+  }
+}, 1.8, 1.8);
 const pavementTexture = canvasTexture((ctx,w,h) => {
   ctx.fillStyle='#aaa69e';ctx.fillRect(0,0,w,h);
   ctx.strokeStyle='rgba(65,62,58,.28)';ctx.lineWidth=3;
@@ -105,7 +128,8 @@ function roadWidth(tags) {
   return 2;
 }
 function buildRoads(ways) {
-  const positions=[],uvs=[],indices=[]; let vi=0;
+  const positions=[],uvs=[],indices=[],sidewalks=[],sideUvs=[],sideIndices=[],markings=[],markUvs=[],markIndices=[];
+  let vi=0,si=0,mi=0;
   for(const way of ways) {
     const tags=way.tags||{};
     if(!tags.highway||!way.geometry||way.geometry.length<2) continue;
@@ -113,16 +137,41 @@ function buildRoads(ways) {
     for(let i=0;i<way.geometry.length-1;i++) {
       const a=project(way.geometry[i].lat,way.geometry[i].lon), b=project(way.geometry[i+1].lat,way.geometry[i+1].lon);
       const dx=b.x-a.x,dz=-(b.north-a.north),len=Math.hypot(dx,dz); if(len<.2)continue;
-      const px=-dz/len*width/2,pz=dx/len*width/2,y=foot?.028:.012;
+      const ux=dx/len,uz=dz/len,px=-uz*width/2,pz=ux*width/2,y=foot?.028:.012;
       positions.push(a.x+px,y,-a.north+pz,a.x-px,y,-a.north-pz,b.x-px,y,-b.north-pz,b.x+px,y,-b.north+pz);
-      uvs.push(0,0,1,0,1,len/8,0,len/8);
+      uvs.push(0,0,1,0,1,len/5,0,len/5);
       indices.push(vi,vi+1,vi+2,vi,vi+2,vi+3);vi+=4;
+      if(!foot && width>=6) {
+        // Textured pedestrian strips along both road edges.
+        const outer=width/2+1.8,inner=width/2+.08;
+        for(const side of [-1,1]) {
+          const ox=px/ (width/2)*outer*side,oz=pz/(width/2)*outer*side;
+          const ix=px/(width/2)*inner*side,iz=pz/(width/2)*inner*side;
+          sidewalks.push(a.x+ox,.024,-a.north+oz,a.x+ix,.024,-a.north+iz,b.x+ix,.024,-b.north+iz,b.x+ox,.024,-b.north+oz);
+          sideUvs.push(0,0,1,0,1,len/3,0,len/3);
+          sideIndices.push(si,si+1,si+2,si,si+2,si+3);si+=4;
+        }
+      }
+      // Broken white centre markings on larger streets.
+      if(!foot && width>=8 && ['primary','secondary','tertiary'].includes(tags.highway)) {
+        for(let d=1;d<len;d+=10) {
+          const dash=Math.min(3.2,len-d),cx=a.x+ux*d,cz=-a.north+uz*d;
+          const mx=-uz*.075,mz=ux*.075;
+          markings.push(cx+mx,.038,cz+mz,cx-mx,.038,cz-mz,cx+ux*dash-mx,.038,cz+uz*dash-mz,cx+ux*dash+mx,.038,cz+uz*dash+mz);
+          markUvs.push(0,0,1,0,1,dash,0,dash);markIndices.push(mi,mi+1,mi+2,mi,mi+2,mi+3);mi+=4;
+        }
+      }
     }
   }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();
-  const mesh=new THREE.Mesh(g,roadMat);mesh.receiveShadow=true;mesh.frustumCulled=false;city.add(mesh);
+  function meshFrom(pos,uv,index,material) {
+    if(!pos.length)return;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,material);m.receiveShadow=true;m.frustumCulled=false;city.add(m);
+  }
+  meshFrom(positions,uvs,indices,roadMat);
+  meshFrom(sidewalks,sideUvs,sideIndices,pavementMat);
+  meshFrom(markings,markUvs,markIndices,new THREE.MeshBasicMaterial({color:0xe6dfc9,transparent:true,opacity:.72,side:THREE.DoubleSide}));
 }
 function buildingHeight(tags) {
   const raw=String(tags.height||'').match(/[0-9]+(?:\.[0-9]+)?/);
@@ -195,10 +244,20 @@ car.position.set(0,0,0);
 const input={gas:false,brake:false,left:false,right:false,steer:0,speed:0,gear:1};
 document.querySelectorAll('[data-control]').forEach(btn=>{
   const key=btn.dataset.control;
-  const on=e=>{e.preventDefault();input[key]=true;btn.classList.add('pressed');};
-  const off=e=>{e.preventDefault();input[key]=false;btn.classList.remove('pressed');};
+  // Prevent Android long-press selection/copy menu and keep a held press captured.
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.addEventListener('selectstart',e=>e.preventDefault());
+  const on=e=>{
+    e.preventDefault();
+    if(e.pointerId!==undefined && btn.setPointerCapture) btn.setPointerCapture(e.pointerId);
+    input[key]=true;btn.classList.add('pressed');
+  };
+  const off=e=>{
+    if(e) e.preventDefault();
+    input[key]=false;btn.classList.remove('pressed');
+  };
   btn.addEventListener('pointerdown',on);
-  ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(t=>btn.addEventListener(t,off));
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,off));
 });
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
