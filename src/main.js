@@ -351,8 +351,8 @@ function animate(){
   renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
-loadRealMap().then(({buildings,roads})=>{
-  loading.innerHTML=(arguments[0]?.fallback?'OFFLINE CITY PREVIEW':'CITY READY')+'<br><span>'+buildings+' BUILDINGS · '+roads+' ROAD FEATURES</span>';
+loadRealMap().then(({buildings,roads,fallback})=>{
+  loading.innerHTML=(fallback?'OFFLINE CITY PREVIEW':'CITY READY')+'<br><span>'+buildings+' BUILDINGS · '+roads+' ROAD FEATURES</span>';
   setTimeout(()=>{loading.style.opacity='0';setTimeout(()=>loading.remove(),500);},900);
 }).catch(e=>{
   console.error('OSM load failed',e);
